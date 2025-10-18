@@ -1,0 +1,28 @@
+// Analyze button handler (connect to backend)
+analyzeBtn.addEventListener('click', () => {
+    if (!currentFile) return;
+
+    const formData = new FormData();
+    formData.append('file', currentFile);
+
+    loading.style.display = 'block';
+    results.style.display = 'none';
+    analyzeBtn.disabled = true;
+
+    fetch('/analyze', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        showResults(data.is_ai, data.confidence);
+        loading.style.display = 'none';
+        analyzeBtn.disabled = false;
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        loading.style.display = 'none';
+        analyzeBtn.disabled = false;
+        alert("Error analyzing image. Please try again.");
+    });
+});
